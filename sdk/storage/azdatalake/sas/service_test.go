@@ -304,19 +304,14 @@ func TestFormatSignedRequestHeaders(t *testing.T) {
 		})
 	}
 
-	// Multi-key test: we can't predict map iteration order, so validate both parts independently
-	t.Run("multiple headers", func(t *testing.T) {
-		input := map[string]string{"foo": "123", "bar": "456"}
-		names, canonicalized := formatSignedRequestHeaders(input)
-
-		// names should contain both keys comma-separated
-		require.Contains(t, names, "foo")
-		require.Contains(t, names, "bar")
-		require.Contains(t, names, ",")
-
-		// canonicalized should contain both key:value pairs each ending with \n
-		require.Contains(t, canonicalized, "foo:123\n")
-		require.Contains(t, canonicalized, "bar:456\n")
+	t.Run("multiple headers are sorted by name", func(t *testing.T) {
+		input := map[string]string{"x-ms-c": "3", "x-ms-a": "1", "x-ms-e": "5", "x-ms-b": "2", "x-ms-d": "4"}
+		// map iteration order is random, so one run could pass by chance
+		for i := 0; i < 20; i++ {
+			names, canonicalized := formatSignedRequestHeaders(input)
+			require.Equal(t, "x-ms-a,x-ms-b,x-ms-c,x-ms-d,x-ms-e", names)
+			require.Equal(t, "x-ms-a:1\nx-ms-b:2\nx-ms-c:3\nx-ms-d:4\nx-ms-e:5\n", canonicalized)
+		}
 	})
 }
 
@@ -354,19 +349,14 @@ func TestFormatSignedRequestQueryParameters(t *testing.T) {
 		})
 	}
 
-	// Multi-key test: validate both parts independently due to map iteration order
-	t.Run("multiple params", func(t *testing.T) {
-		input := map[string]string{"hello": "world", "abra": "cadabra"}
-		names, canonicalized := formatSignedRequestQueryParameters(input)
-
-		// names should contain both keys comma-separated
-		require.Contains(t, names, "hello")
-		require.Contains(t, names, "abra")
-		require.Contains(t, names, ",")
-
-		// canonicalized should contain both key:value pairs each prefixed with \n
-		require.Contains(t, canonicalized, "\nhello:world")
-		require.Contains(t, canonicalized, "\nabra:cadabra")
+	t.Run("multiple params are sorted by name", func(t *testing.T) {
+		input := map[string]string{"hello": "world", "abra": "cadabra", "zeta": "z", "comp": "list", "beta": "b"}
+		// map iteration order is random, so one run could pass by chance
+		for i := 0; i < 20; i++ {
+			names, canonicalized := formatSignedRequestQueryParameters(input)
+			require.Equal(t, "abra,beta,comp,hello,zeta", names)
+			require.Equal(t, "\nabra:cadabra\nbeta:b\ncomp:list\nhello:world\nzeta:z", canonicalized)
+		}
 	})
 }
 

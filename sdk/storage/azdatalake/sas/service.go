@@ -7,6 +7,8 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -68,14 +70,14 @@ func formatSignedRequestHeaders(headers map[string]string) (names string, canoni
 		return "", ""
 	}
 
-	keys := make([]string, 0, len(headers))
+	// sort the names so the same headers always produce the same SAS
+	keys := slices.Sorted(maps.Keys(headers))
 	var sb strings.Builder
 
-	for key, value := range headers {
-		keys = append(keys, key)
+	for _, key := range keys {
 		sb.WriteString(key)
 		sb.WriteByte(':')
-		sb.WriteString(value)
+		sb.WriteString(headers[key])
 		sb.WriteByte('\n')
 	}
 
@@ -90,15 +92,15 @@ func formatSignedRequestQueryParameters(params map[string]string) (names string,
 		return "", ""
 	}
 
-	keys := make([]string, 0, len(params))
+	// sort the names so the same query parameters always produce the same SAS
+	keys := slices.Sorted(maps.Keys(params))
 	var sb strings.Builder
 
-	for key, value := range params {
-		keys = append(keys, key)
+	for _, key := range keys {
 		sb.WriteByte('\n')
 		sb.WriteString(key)
 		sb.WriteByte(':')
-		sb.WriteString(value)
+		sb.WriteString(params[key])
 	}
 
 	return strings.Join(keys, ","), sb.String()

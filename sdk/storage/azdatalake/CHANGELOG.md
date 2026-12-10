@@ -1,5 +1,16 @@
 # Release History
 
+## 1.8.0-beta.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+* Fixed `sas.DatalakeSignatureValues` signing `SignedRequestHeaders` and `SignedRequestQueryParameters` in random (map iteration) order. The names are now sorted, so the same values always produce the same `srh`/`srq` parameters and signature.
+
+### Other Changes
+
 ## 1.8.0-beta.1 (2026-11-13)
 
 ### Features Added
